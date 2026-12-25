@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายการยาสมุนไพร | รพ.สต.วังมล & รพ.ลส.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            herb: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#16a34a',
+              600: '#15803d',
+              700: '#166534',
+              800: '#14532d',
+              900: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 260px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Prompt', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #86efac;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #16a34a;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-hover {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.12), 0 8px 10px -6px rgba(22, 163, 74, 0.08);
+      border-color: #86efac;
+    }
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+    /* Modal animation */
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-anim {
+      animation: modalIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-herb-800 via-herb-700 to-emerald-600 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+            <i class="fa-solid fa-leaf text-xl text-herb-200"></i>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">รายการยาสมุนไพร</h1>
+            <p class="text-xs sm:text-sm text-herb-100 flex items-center gap-1.5">
+              <span>รพ.สต.วังมล</span>
+              <span class="opacity-50">•</span>
+              <span>ข้อมูล รพ.ลส. 5 พ.ย. 69</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openAddModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-white text-herb-800 hover:bg-herb-50 active:scale-95 font-display font-semibold text-sm px-4 py-2.5 rounded-xl shadow-md transition">
+            <i class="fa-solid fa-plus text-herb-600"></i>
+            <span>เพิ่มยาใหม่</span>
+          </button>
+          <button onclick="exportCSV()" title="ส่งออกไฟล์ CSV สำหรับเปิดใน Excel" class="inline-flex items-center justify-center gap-1.5 bg-emerald-500/30 hover:bg-emerald-500/50 border border-white/25 text-white text-sm font-medium px-3.5 py-2.5 rounded-xl transition active:scale-95">
+            <i class="fa-solid fa-file-excel"></i>
+            <span class="hidden md:inline">ส่งออก CSV</span>
+          </button>
+          <div class="relative" id="moreMenuWrapper">
+            <button onclick="toggleMoreMenu()" title="เครื่องมือเพิ่มเติม" class="inline-flex items-center justify-center w-10 h-10 bg-white/15 hover:bg-white/25 border border-white/25 text-white rounded-xl transition active:scale-95">
+              <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+            <div id="moreMenu" class="hidden absolute right-0 mt-2 w-56 bg-white text-slate-700 rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
+              <button onclick="exportJSON(); toggleMoreMenu(false);" class="w-full px-4 py-2.5 text-left text-sm hover:bg-herb-50 flex items-center gap-2.5">
+                <i class="fa-solid fa-download text-herb-600 w-4"></i>
+                <span>สำรองข้อมูล (JSON)</span>
+              </button>
+              <button onclick="triggerImportJSON(); toggleMoreMenu(false);" class="w-full px-4 py-2.5 text-left text-sm hover:bg-herb-50 flex items-center gap-2.5">
+                <i class="fa-solid fa-upload text-blue-600 w-4"></i>
+                <span>นำเข้าข้อมูล (JSON)</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button onclick="confirmResetData(); toggleMoreMenu(false);" class="w-full px-4 py-2.5 text-left text-sm hover:bg-rose-50 text-rose-600 flex items-center gap-2.5">
+                <i class="fa-solid fa-rotate-left w-4"></i>
+                <span>รีเซ็ตเป็นข้อมูลต้นฉบับ</span>
+              </button>
+            </div>
+          </div>
+          <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="handleImportJSON(event)" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Dashboard Stats -->
+    <section aria-label="สรุปข้อมูลรายการยา" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <!-- Total -->
+      <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 border border-herb-100 shadow-sm flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-herb-100 text-herb-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-pills text-lg"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 font-medium">รายการทั้งหมด</p>
+          <p id="statTotal" class="text-2xl font-display font-bold text-herb-800 leading-none mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Account ก / จ2 -->
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex flex-col justify-center">
+        <p class="text-xs text-slate-500 font-medium mb-1">แบ่งตามบัญชี</p>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+            ก: <span id="statAccG">0</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">
+            จ2: <span id="statAccJ2">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Capsules -->
+      <div onclick="setFormFilter('CAPSULES')" class="cursor-pointer bg-white hover:bg-herb-50 rounded-2xl p-3.5 border border-slate-100 shadow-sm transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">CAPSULES</span>
+          <i class="fa-solid fa-capsules text-herb-500 text-sm"></i>
+        </div>
+        <p id="statCapsules" class="text-xl font-display font-bold text-slate-800 mt-1">0</p>
+      </div>
+
+      <!-- Tablets -->
+      <div onclick="setFormFilter('TABLETS')" class="cursor-pointer bg-white hover:bg-herb-50 rounded-2xl p-3.5 border border-slate-100 shadow-sm transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">TABLETS</span>
+          <i class="fa-solid fa-tablets text-teal-500 text-sm"></i>
+        </div>
+        <p id="statTablets" class="text-xl font-display font-bold text-slate-800 mt-1">0</p>
+      </div>
+
+      <!-- Cream & Solutions -->
+      <div onclick="setFormFilter('CREAM')" class="cursor-pointer bg-white hover:bg-herb-50 rounded-2xl p-3.5 border border-slate-100 shadow-sm transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">CREAM / น้ำ</span>
+          <i class="fa-solid fa-pump-soap text-sky-500 text-sm"></i>
+        </div>
+        <p class="text-xl font-display font-bold text-slate-800 mt-1">
+          <span id="statCream">0</span><span class="text-slate-300 text-sm font-normal mx-1">/</span><span id="statSolutions" class="text-sky-700">0</span>
+        </p>
+      </div>
+
+      <!-- Powders & ลูกประคบ -->
+      <div onclick="setFormFilter('POWDERS')" class="cursor-pointer bg-white hover:bg-herb-50 rounded-2xl p-3.5 border border-slate-100 shadow-sm transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 font-medium">POWDERS / ประคบ</span>
+          <i class="fa-solid fa-mortar-pestle text-orange-500 text-sm"></i>
+        </div>
+        <p class="text-xl font-display font-bold text-slate-800 mt-1">
+          <span id="statPowders">0</span><span class="text-slate-300 text-sm font-normal mx-1">/</span><span id="statCompress" class="text-orange-700">0</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderCards()"
+            placeholder="ค้นหาชื่อยา, ชื่อสามัญ, ชื่อการค้า, รหัส รพ.ลส., รพ.สต.วังมล, TMT หรือ NDC24..."
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Cycle Days Filter -->
+        <div class="flex items-center gap-2">
+          <label for="cycleFilter" class="text-xs font-semibold text-slate-500 whitespace-nowrap">รอบเบิก:</label>
+          <select id="cycleFilter" onchange="renderCards()" class="flex-1 md:w-36 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-medium text-slate-700">
+            <option value="ALL">ทุกช่วงวัน</option>
+            <option value="7">7 วัน</option>
+            <option value="15">15 วัน</option>
+            <option value="30">30 วัน</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dosage Form Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="formChipsContainer">
+        <!-- Generated by JS -->
+      </div>
+
+      <!-- Result Counter & Storage Indicator -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs text-slate-500">
+        <div>แสดง <span id="showingCount" class="font-bold text-herb-700">0</span> จาก <span id="totalCountText" class="font-semibold">0</span> รายการ</div>
+        <div id="syncBadge" class="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>บันทึกอัตโนมัติในเครื่อง</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Drug Cards Grid -->
+    <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <!-- Cards rendered by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-16 h-16 rounded-full bg-herb-50 text-herb-400 flex items-center justify-center mx-auto mb-3">
+        <i class="fa-solid fa-seedling text-2xl"></i>
+      </div>
+      <h3 class="text-base font-display font-semibold text-slate-700">ไม่พบรายการยาที่ค้นหา</h3>
+      <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายการทั้งหมด</p>
+      <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-2 bg-herb-600 hover:bg-herb-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+        <i class="fa-solid fa-filter-circle-xmark"></i>
+        <span>ล้างตัวกรองทั้งหมด</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 py-5 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white/60">
+    <p>ระบบฐานข้อมูลยาสมุนไพร รพ.สต.วังมล (อ้างอิงข้อมูล รพ.ลส. 5 พ.ย. 69)</p>
+  </footer>
+
+  <!-- View / Edit / Add Modal -->
+  <div id="drugModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden modal-anim">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-herb-700 to-emerald-600 text-white flex items-center justify-between shrink-0">
+        <div class="min-w-0 pr-3">
+          <p id="modalSubtitle" class="text-xs text-herb-100 uppercase tracking-wider font-medium">รายละเอียดและแก้ไขข้อมูลยา</p>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-display font-bold truncate">ชื่อยา</h2>
+        </div>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition shrink-0">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="drugForm" onsubmit="saveDrug(event)" class="overflow-y-auto p-5 space-y-5 flex-1">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <!-- Group 1: ข้อมูลชื่อยาและรูปแบบ -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-display font-semibold text-herb-800 flex items-center gap-2 border-b border-herb-100 pb-1.5">
+            <i class="fa-solid fa-leaf text-herb-600"></i>
+            <span>ข้อมูลทั่วไปของยา</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อยา (ตามระบบ) <span class="text-rose-500">*</span></label>
+              <input type="text" id="f_drugName" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อสามัญ (Generic Name)</label>
+              <input type="text" id="f_genericName" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อการค้า (Trade Name)</label>
+              <input type="text" id="f_tradeName" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อแบรนด์/ผู้ผลิต (Brand Name)</label>
+              <input type="text" id="f_brandName" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ความแรง / ขนาด (Strength)</label>
+              <input type="text" id="f_strength" placeholder="เช่น 500 mg" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ (Unit)</label>
+              <input type="text" id="f_unit" placeholder="เช่น เม็ด, ขวด, หลอด" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบยา (Dosage Form)</label>
+              <select id="f_dosageForm" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm bg-white">
+                <option value="CAPSULES">CAPSULES</option>
+                <option value="TABLETS">TABLETS</option>
+                <option value="CREAM">CREAM</option>
+                <option value="SOLUTIONS">SOLUTIONS</option>
+                <option value="POWDERS">POWDERS</option>
+                <option value="ลูกประคบ">ลูกประคบ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">บัญชี (Account)</label>
+              <select id="f_account" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm bg-white">
+                <option value="ก">ก</option>
+                <option value="จ2">จ2</option>
+                <option value="ข">ข</option>
+                <option value="ค">ค</option>
+                <option value="ง">ง</option>
+                <option value="นอกบัญชี">นอกบัญชี</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่ยา (Category)</label>
+              <input type="text" id="f_category" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 2: รหัสยาต่างๆ -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-display font-semibold text-herb-800 flex items-center gap-2 border-b border-herb-100 pb-1.5">
+            <i class="fa-solid fa-barcode text-herb-600"></i>
+            <span>รหัสอ้างอิงและรหัส 24 หลัก</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสยา รพ.ลส. (HospCode LS)</label>
+              <input type="text" id="f_hospCodeLS" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสยา รพ.สต.วังมล (HospCode WM)</label>
+              <input type="text" id="f_hospCodeWM" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัส TTMT</label>
+              <input type="text" id="f_ttmt" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัส HIS (HIS Code)</label>
+              <input type="text" id="f_hisCode" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-mono" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รหัส 24 หลัก (NDC24)</label>
+              <div class="flex gap-2">
+                <input type="text" id="f_ndc24" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-mono tracking-wide" />
+                <button type="button" onclick="copyText(document.getElementById('f_ndc24').value, 'คัดลอกรหัส 24 หลักแล้ว')" class="px-3.5 py-2 rounded-xl bg-herb-50 hover:bg-herb-100 text-herb-700 border border-herb-200 text-sm font-medium transition shrink-0">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: ราคา -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-display font-semibold text-herb-800 flex items-center gap-2 border-b border-herb-100 pb-1.5">
+            <i class="fa-solid fa-baht-sign text-herb-600"></i>
+            <span>ข้อมูลราคา (บาท)</span>
+          </h3>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาทุน</label>
+              <input type="text" id="f_costPrice" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาจำหน่าย</label>
+              <input type="text" id="f_sellPrice" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm font-semibold text-herb-700" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ราคากรมบัญชีกลาง</label>
+              <input type="text" id="f_cgdPrice" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 4: รอบเบิกจ่ายและ Min-Max -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-display font-semibold text-herb-800 flex items-center gap-2 border-b border-herb-100 pb-1.5">
+            <i class="fa-solid fa-boxes-stacked text-herb-600"></i>
+            <span>รอบการเบิกจ่ายและปริมาณ Min - Max</span>
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="col-span-2 sm:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">รอบการเบิกจ่าย (วัน)</label>
+              <input type="text" id="f_cycleDays" placeholder="เช่น 7, 15, 30" class="w-full sm:w-40 px-3 py-2 rounded-xl border border-slate-200 focus:border-herb-500 focus:ring-2 focus:ring-herb-200 outline-none text-sm" />
+            </div>
+
+            <!-- Min Gov -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Min กรมฯ (จำนวน)</label>
+              <input type="text" id="f_minGovQty" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Min กรมฯ (หน่วย)</label>
+              <input type="text" id="f_minGovUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <!-- Min LS -->
+            <div>
+              <label class="block text-xs font-semibold text-herb-700 mb-1">Min รพ.ลส. (จำนวน)</label>
+              <input type="text" id="f_minLSQty" class="w-full px-3 py-2 rounded-xl border border-herb-200 bg-herb-50/40 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-herb-700 mb-1">Min รพ.ลส. (หน่วย)</label>
+              <input type="text" id="f_minLSUnit" class="w-full px-3 py-2 rounded-xl border border-herb-200 bg-herb-50/40 text-sm outline-none focus:border-herb-500" />
+            </div>
+
+            <!-- Max Gov -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Max กรมฯ (จำนวน)</label>
+              <input type="text" id="f_maxGovQty" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Max กรมฯ (หน่วย)</label>
+              <input type="text" id="f_maxGovUnit" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <!-- Max LS -->
+            <div>
+              <label class="block text-xs font-semibold text-herb-700 mb-1">Max รพ.ลส. (จำนวน)</label>
+              <input type="text" id="f_maxLSQty" class="w-full px-3 py-2 rounded-xl border border-herb-200 bg-herb-50/40 text-sm outline-none focus:border-herb-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-herb-700 mb-1">Max รพ.ลส. (หน่วย)</label>
+              <input type="text" id="f_maxLSUnit" class="w-full px-3 py-2 rounded-xl border border-herb-200 bg-herb-50/40 text-sm outline-none focus:border-herb-500" />
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button type="button" id="deleteBtn" onclick="confirmDeleteDrug()" class="inline-flex items-center gap-1.5 text-rose-600 hover:bg-rose-50 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i class="fa-regular fa-trash-can"></i>
+          <span>ลบรายการ</span>
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition">
+            ยกเลิก
+          </button>
+          <button type="submit" form="drugForm" class="inline-flex items-center gap-2 bg-herb-600 hover:bg-herb-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-sm font-display font-semibold shadow-md transition">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>บันทึกการแก้ไข</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog Modal (No alert/confirm) -->
+  <div id="confirmDialog" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center modal-anim">
+      <div id="confirmIconBox" class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i id="confirmIcon" class="fa-solid fa-triangle-exclamation text-2xl"></i>
+      </div>
+      <h3 id="confirmTitle" class="text-lg font-display font-bold text-slate-800">ยืนยันการดำเนินการ</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 mt-1.5">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+      <div class="flex items-center justify-center gap-2.5 mt-6">
+        <button onclick="closeConfirmDialog()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">ยกเลิก</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-display font-semibold shadow-sm transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2 whitespace-nowrap toast-anim">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastText">คัดลอกแล้ว</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'herbal_drugs_wangmon_ls_v1';
+
+    // ข้อมูลตั้งต้นทั้งหมด 36 รายการ (ชีทแรก: ข้อมูลรพ.ลส. 5 พ.ย. 69)
+    const INITIAL_DATA = [
+      {"hospCodeLS": "9800013", "hospCodeWM": "9800006", "genericName": "ครีมไพล", "tradeName": "ไพลวาน่า (PLAIVANA)", "strength": "10 g/100 g", "unit": "หลอด", "brandName": "ไพลวาน่า (PLAIVANA)", "costPrice": "33", "sellPrice": "49", "cgdPrice": "49", "dosageForm": "CREAM", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9095307", "hisCode": "1001124", "ndc24": "410000000459601040182758", "drugName": "ครีมไพล (14%) ; หลอด (Balm)", "cycleDays": "30", "minGovQty": "1", "minGovUnit": "หลอด", "minLSQty": "1", "minLSUnit": "หลอด", "maxGovQty": "2", "maxGovUnit": "หลอด", "maxLSQty": "1", "maxLSUnit": "หลอด"},
+      {"hospCodeLS": "9800012", "hospCodeWM": "9800005", "genericName": "ยาแก้ไอผสมมะขามป้อม สูตรตำรับที่ ๒", "tradeName": "ยาน้ำแก้ไอผสมมะขามป้อม ยูอีคอฟ อีดี", "strength": "25% V/V", "unit": "ขวด", "brandName": "ยาน้ำแก้ไอผสมมะขามป้อม ยูอีคอฟ อีดี", "costPrice": "20", "sellPrice": "23", "cgdPrice": "23", "dosageForm": "SOLUTIONS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9396394", "hisCode": "1001119", "ndc24": "420000001540000094710665", "drugName": "ยาน้ำแก้ไอมะขามป้อม 120 ซีซี", "cycleDays": "7", "minGovQty": "1", "minGovUnit": "ขวด", "minLSQty": "1", "minLSUnit": "ขวด", "maxGovQty": "2", "maxGovUnit": "ขวด", "maxLSQty": "2", "maxLSUnit": "ขวด"},
+      {"hospCodeLS": "9900039", "hospCodeWM": "9900039", "genericName": "ยาประสะมะแว้ง", "tradeName": "ยาอมมะแว้ง ตราเคเอ็มพี", "strength": "250 มิลลิกรัม/เม็ด", "unit": "ซอง", "brandName": "ยาอมมะแว้ง ตราเคเอ็มพี", "costPrice": "9.25", "sellPrice": "12", "cgdPrice": "12", "dosageForm": "TABLETS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9376730", "hisCode": "1000551", "ndc24": "420000003969125020382737", "drugName": "ยาอมมะแว้ง (ซองละ 20 เม็ด)", "cycleDays": "7", "minGovQty": "14000", "minGovUnit": "mg", "minLSQty": "3", "minLSUnit": "ซอง", "maxGovQty": "19600", "maxGovUnit": "mg", "maxLSQty": "3", "maxLSUnit": "ซอง"},
+      {"hospCodeLS": "9800001", "hospCodeWM": "9800001", "genericName": "ยาฟ้าทะลายโจรแคปซูล", "tradeName": "ยาฟ้าทะลายโจรสกัด ชนิดแคปซูล", "strength": "378 mg", "unit": "เม็ด", "brandName": "ยาฟ้าทะลายโจรสกัด ชนิดแคปซูล", "costPrice": "0.67", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9094884", "hisCode": "1001017", "ndc24": "410000000479150020382740", "drugName": "ยาฟ้าทะลายโจรแคปซูล  (สารสกัด 9 mg.)", "cycleDays": "7", "minGovQty": "10000", "minGovUnit": "mg", "minLSQty": "30", "minLSUnit": "เม็ด", "maxGovQty": "60000", "maxGovUnit": "mg", "maxLSQty": "160", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000026", "hospCodeWM": "9800002", "genericName": "ยาขมิ้นชันแคปซูล", "tradeName": "ยาขมิ้นชันแคปซุล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาขมิ้นชัน แคปซูล", "costPrice": "1.34", "sellPrice": "2", "cgdPrice": "2", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9092592", "hisCode": "1000637", "ndc24": "410000000109150020182748", "drugName": "ยาขมิ้นชัน แคปซูล (Tumeric)", "cycleDays": "15", "minGovQty": "28000", "minGovUnit": "mg", "minLSQty": "60", "minLSUnit": "เม็ด", "maxGovQty": "56000", "maxGovUnit": "mg", "maxLSQty": "100", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9800011", "hospCodeWM": "9800011", "genericName": "ยาระบายมะขามแขก", "tradeName": "ยาเม็ดมะขามแขก ตราดอกว่าน", "strength": "600 mg/tab", "unit": "เม็ด", "brandName": "มะขามแขก ตราดอกว่าน", "costPrice": "0.69", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "TABLETS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9092711", "hisCode": "1000613", "ndc24": "410000000490000020110665", "drugName": "ยามะขามแขก 600 mg.(ยาเม็ด)", "cycleDays": "7", "minGovQty": "2400", "minGovUnit": "mg", "minLSQty": "10", "minLSUnit": "เม็ด", "maxGovQty": "14000", "maxGovUnit": "mg", "maxLSQty": "24", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9800007", "hospCodeWM": "9800007", "genericName": "ครีมบัวบก", "tradeName": "ครีมบัวบก", "strength": "10 g / tube", "unit": "หลอด", "brandName": "ครีมบัวบก", "costPrice": "28", "sellPrice": "35", "cgdPrice": "35", "dosageForm": "CREAM", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9096951", "hisCode": "1000167", "ndc24": "410000000329300740182758", "drugName": "ยาครีมใบบัวบก 7% w/w 10 g / tube", "cycleDays": "7", "minGovQty": "1", "minGovUnit": "หลอด", "minLSQty": "1", "minLSUnit": "หลอด", "maxGovQty": "2", "maxGovUnit": "หลอด", "maxLSQty": "2", "maxLSUnit": "หลอด"},
+      {"hospCodeLS": "9800008", "hospCodeWM": "9900036", "genericName": "ครีมพญายอ", "tradeName": "ยาครีมพญายอ ตราอภัยภูเบศร", "strength": "17.50 %w/w", "unit": "หลอด", "brandName": "ยาครีมพญายอ ตราอภัยภูเบศร", "costPrice": "32", "sellPrice": "39.5", "cgdPrice": "39.5", "dosageForm": "CREAM", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9404383", "hisCode": "1001225", "ndc24": "410000000389301840182758", "drugName": "ยาครีมพญายอ 17.50 %w/w (10 gm./หลอด)", "cycleDays": "7", "minGovQty": "1", "minGovUnit": "หลอด", "minLSQty": "2", "minLSUnit": "หลอด", "maxGovQty": "1", "maxGovUnit": "หลอด", "maxLSQty": "2", "maxLSUnit": "หลอด"},
+      {"hospCodeLS": "9000028", "hospCodeWM": "9800009", "genericName": "ยาชงกระเจี๊ยบ", "tradeName": "ยาชงกระเจี๊ยบ", "strength": "2.5 g/ซอง", "unit": "ซอง", "brandName": "ยาชงกระเจี๊ยบ", "costPrice": "28", "sellPrice": "35", "cgdPrice": "35", "dosageForm": "POWDERS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9096914", "hisCode": "1000002", "ndc24": "410000000019200334110665", "drugName": "ยาชงกระเจี๊ยบ", "cycleDays": "7", "minGovQty": "42000", "minGovUnit": "mg", "minLSQty": "17", "minLSUnit": "เม็ด", "maxGovQty": "63000", "maxGovUnit": "mg", "maxLSQty": "25", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9900034", "hospCodeWM": "9900038", "genericName": "ยาชงรางจืด", "tradeName": "ยาชงรางจืด", "strength": "2 กรัม/ซอง", "unit": "ซอง", "brandName": "ยาชงรางจืด", "costPrice": "35", "sellPrice": "43", "cgdPrice": "43", "dosageForm": "POWDERS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9409802", "hisCode": "1001227", "ndc24": "410000000579200234182742", "drugName": "ยาชงรางจืด 2 กรัม/ซอง", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "11", "minLSUnit": "ซอง", "maxGovQty": "126000", "maxGovUnit": "mg", "maxLSQty": "63", "maxLSUnit": "ซอง"},
+      {"hospCodeLS": "9000012", "hospCodeWM": "9900025", "genericName": "ยามะระขี้นก", "tradeName": "ยาแคปซูลมะระขี้นก", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาแคปซูลมะระขี้นก", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9096017", "hisCode": "1000265", "ndc24": "410000000519150020182742", "drugName": "ยามะระขี้นก 500 mg. (แคปซูล)", "cycleDays": "15", "minGovQty": "10500", "minGovUnit": "mg", "minLSQty": "21", "minLSUnit": "เม็ด", "maxGovQty": "42000", "maxGovUnit": "mg", "maxLSQty": "84", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000001", "hospCodeWM": "9900003", "genericName": "ยาธาตุอบเชย", "tradeName": "ยาธาตุอบเชย", "strength": "120 mL", "unit": "ขวด", "brandName": "ยาธาตุอบเชยตราธงทอง", "costPrice": "37", "sellPrice": "45.5", "cgdPrice": "45.5", "dosageForm": "SOLUTIONS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9374895", "hisCode": "1001085", "ndc24": "420000002930000094711295", "drugName": "ยาธาตุอบเชย 120 mL. (ยาน้ำ)", "cycleDays": "7", "minGovQty": "315", "minGovUnit": "mL", "minLSQty": "3", "minLSUnit": "ขวด", "maxGovQty": "630", "maxGovUnit": "mL", "maxLSQty": "5", "maxLSUnit": "ขวด"},
+      {"hospCodeLS": "9000018", "hospCodeWM": "9900041", "genericName": "ยาเถาวัลย์เปรียง", "tradeName": "ยาแคปซูลเถาวัลย์เปรียง", "strength": "400 มิลลิกรัม/แคปซูล", "unit": "เม็ด", "brandName": "ยาแคปซูลเถาวัลย์เปรียง", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9389929", "hisCode": "1000437", "ndc24": "410000000239140020181673", "drugName": "เถาวัลย์เปรียง 400 มิลลิกรัม/แคปซูล", "cycleDays": "15", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "55", "minLSUnit": "เม็ด", "maxGovQty": "42000", "maxGovUnit": "mg", "maxLSQty": "105", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000006", "hospCodeWM": "9900040", "genericName": "ยาผสมเพชรสังฆาต สูตรตำรับที่ 2", "tradeName": "ยาแคปซูลผสมเพชรสังฆาต สูตร 2ตราธงทอง", "strength": "500 มิลลิกรัม/แคปซูล", "unit": "เม็ด", "brandName": "ยาแคปซูลผสมเพชรสังฆาต สูตร 2ตราธงทอง", "costPrice": "0.9", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9385210", "hisCode": "1000362", "ndc24": "420000004129150020182750", "drugName": "ยาเพชรสังฆาต 500 มิลลิกรัม/แคปซูล", "cycleDays": "15", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "42", "minLSUnit": "เม็ด", "maxGovQty": "50400", "maxGovUnit": "mg", "maxLSQty": "100", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9900030", "hospCodeWM": "9900002", "genericName": "ยาประคบ", "tradeName": "ยาประคบ", "strength": "200 กรัม/ลูก", "unit": "ลูก", "brandName": "ยาประคบ ชนิดสมุนไพรแห้ง", "costPrice": "40.5", "sellPrice": "50", "cgdPrice": "50", "dosageForm": "ลูกประคบ", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9413135", "hisCode": "1000544", "ndc24": "420000015690000099914067", "drugName": "ยาประคบสมุนไพร", "cycleDays": "7", "minGovQty": "1", "minGovUnit": "ลูก", "minLSQty": "1", "minLSUnit": "ลูก", "maxGovQty": "2", "maxGovUnit": "ลูก", "maxLSQty": "2", "maxLSUnit": "ลูก"},
+      {"hospCodeLS": "9000009", "hospCodeWM": "9900022", "genericName": "ยาแก้ไข้ห้าราก / แก้ไข้ห้าราก / แก้วห้าดวง / เบญจโลกวิเชียร", "tradeName": "ยาแก้ไข้ห้ารากชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาแก้ไข้ห้ารากชนิดแคปซูล", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9369097", "hisCode": "1000410", "ndc24": "420000005289150020182742", "drugName": "ยาแก้ไข้ห้าราก 500 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "4500", "minGovUnit": "mg", "minLSQty": "10", "minLSUnit": "เม็ด", "maxGovQty": "13500", "maxGovUnit": "mg", "maxLSQty": "27", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000011", "hospCodeWM": "9900037", "genericName": "ยาเขียวหอม", "tradeName": "ยาเขียวหอม ทีเอฟดี", "strength": "500 mg.", "unit": "เม็ด", "brandName": "ยาเขียวหอม ทีเอฟดี", "costPrice": "1.3", "sellPrice": "2", "cgdPrice": "2", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9374086", "hisCode": "1001226", "ndc24": "420000001989150020382748", "drugName": "ยาเขียวหอม 500 mg. /แคปซูล", "cycleDays": "7", "minGovQty": "14000", "minGovUnit": "mg", "minLSQty": "28", "minLSUnit": "เม็ด", "maxGovQty": "28000", "maxGovUnit": "mg", "maxLSQty": "56", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000010", "hospCodeWM": "9900023", "genericName": "ยาจันทน์ลีลา", "tradeName": "ยาจันทน์ลีลาชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาจันทน์ลีลาชนิดแคปซูล", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9369066", "hisCode": "1000348", "ndc24": "420000002229150020182742", "drugName": "ยาแคปซูลจันทน์ลีลา", "cycleDays": "7", "minGovQty": "9000", "minGovUnit": "mg", "minLSQty": "18", "minLSUnit": "เม็ด", "maxGovQty": "36000", "maxGovUnit": "mg", "maxLSQty": "72", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000016", "hospCodeWM": "9900029", "genericName": "ยาตรีผลา / พิกัดตรีผลา", "tradeName": "ยาตรีผลาชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาตรีผลาชนิดแคปซูล", "costPrice": "0.76", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9369130", "hisCode": "1000743", "ndc24": "420000002379150020182742", "drugName": "ยาตรีผลา 500 mg (แคปซูล)", "cycleDays": "7", "minGovQty": "8400", "minGovUnit": "mg", "minLSQty": "20", "minLSUnit": "เม็ด", "maxGovQty": "56000", "maxGovUnit": "mg", "maxLSQty": "100", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000004", "hospCodeWM": "9900017", "genericName": "ยาธรณีสันฑะฆาต", "tradeName": "ยาธรณีสันฑะฆาต", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาธรณีสัณฑฆาต", "costPrice": "0.96", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9385378", "hisCode": "1000702", "ndc24": "420000002869150020182742", "drugName": "ยาธรณีสัณฑฆาต 500 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "3500", "minGovUnit": "mg", "minLSQty": "7", "minLSUnit": "เม็ด", "maxGovQty": "7000", "maxGovUnit": "mg", "maxLSQty": "14", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000005", "hospCodeWM": "9900018", "genericName": "ยาธาตุบรรจบ", "tradeName": "ยาธาตุบรรจบชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาธาตุบรรจบชนิดแคปซูล", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9372087", "hisCode": "1000009", "ndc24": "420000002879150020182742", "drugName": "ยาธาตุบรรจบ 500 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "10500", "minGovUnit": "mg", "minLSQty": "21", "minLSUnit": "เม็ด", "maxGovQty": "21000", "maxGovUnit": "mg", "maxLSQty": "42", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000013", "hospCodeWM": "9900026", "genericName": "ยาบำรุงโลหิต", "tradeName": "ยาบำรุงโลหิตชนิดแคปซูล", "strength": "475 mg", "unit": "เม็ด", "brandName": "ยาบำรุงโลหิตชนิดแคปซูล", "costPrice": "1.2", "sellPrice": "1.75", "cgdPrice": "1.75", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9372934", "hisCode": "1000171", "ndc24": "420000003489147520182742", "drugName": "ยาบำรุงโลหิต 475 mg. (แคปซูล)", "cycleDays": "30", "minGovQty": "60000", "minGovUnit": "mg", "minLSQty": "130", "minLSUnit": "เม็ด", "maxGovQty": "60000", "maxGovUnit": "mg", "maxLSQty": "130", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000002", "hospCodeWM": "9900015", "genericName": "ยาเบญจกูล / พิกัดเบญจกูล", "tradeName": "ยาธาตุเบญจกูลชนิดแคปซูล", "strength": "400 mg / เม็ด", "unit": "เม็ด", "brandName": "ยาเบญจกูลชนิดแคปซูลตราธงทอง", "costPrice": "1.05", "sellPrice": "1.75", "cgdPrice": "1.75", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9375658", "hisCode": "1001242", "ndc24": "420000003529150020182742", "drugName": "ยาเบญจกูล 400 mg (แคปซูล)", "cycleDays": "7", "minGovQty": "16800", "minGovUnit": "mg", "minLSQty": "42", "minLSUnit": "เม็ด", "maxGovQty": "42000", "maxGovUnit": "mg", "maxLSQty": "105", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000003", "hospCodeWM": "9900016", "genericName": "ยาประสะกานพลู", "tradeName": "ยาประสะกานพูลชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาประสะกานพูลชนิดแคปซูล", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9372923", "hisCode": "1000465", "ndc24": "420000003689150020182742", "drugName": "ยาประสะกานพลู 500 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "42", "minLSUnit": "เม็ด", "maxGovQty": "21000", "maxGovUnit": "mg", "maxLSQty": "42", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9900033", "hospCodeWM": "9900033", "genericName": "ยาประสะจันทน์แดง", "tradeName": "ยาประสะจันทน์แดง ชนิดแคปซูล ตราธงทอง", "strength": "350 mg.", "unit": "เม็ด", "brandName": "ยาประสะจันทน์แดงแคปซูล", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9400082", "hisCode": "1001055", "ndc24": "420000003699135020182750", "drugName": "ยาประสะจันทน์แดง 350 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "9000", "minGovUnit": "mg", "minLSQty": "26", "minLSUnit": "เม็ด", "maxGovQty": "18000", "maxGovUnit": "mg", "maxLSQty": "50", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000007", "hospCodeWM": "9900020", "genericName": "ยาประสะไพล", "tradeName": "ยาประสะไพลชนิดแคปซูล", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาประสะไพลชนิดแคปซูล", "costPrice": "1.2", "sellPrice": "1.75", "cgdPrice": "1.75", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9378982", "hisCode": "1000072", "ndc24": "420000003959201594582742", "drugName": "ยาประสะไพล 500 mg. (แคปซูล)", "cycleDays": "15", "minGovQty": "45000", "minGovUnit": "mg", "minLSQty": "90", "minLSUnit": "เม็ด", "maxGovQty": "45000", "maxGovUnit": "mg", "maxLSQty": "90", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000015", "hospCodeWM": "9900028", "genericName": "ยาปราบชมพูทวีป", "tradeName": "ยาปราบชมพูทวีปชนิดแคปซูล", "strength": "435 mg", "unit": "เม็ด", "brandName": "ยาปราบชมพูทวีปชนิดแคปซูล", "costPrice": "1.2", "sellPrice": "1.75", "cgdPrice": "1.75", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9378976", "hisCode": "1000629", "ndc24": "420000003990000021524560", "drugName": "ยาปราบชมพูทวีป 435 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "50", "minLSUnit": "เม็ด", "maxGovQty": "28000", "maxGovUnit": "mg", "maxLSQty": "64", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9385366", "hospCodeWM": "9900032", "genericName": "ยาปลูกไฟธาตุ", "tradeName": "ยาปลูกไฟธาตุ", "strength": "500 mg", "unit": "แคปซูล", "brandName": "ยาปลูกไฟธาตุ", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9385366", "hisCode": "1001004", "ndc24": "420000004009150020182740", "drugName": "ยาปลูกไฟธาตุ", "cycleDays": "15", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "42", "minLSUnit": "เม็ด", "maxGovQty": "63000", "maxGovUnit": "mg", "maxLSQty": "120", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000008", "hospCodeWM": "9900021", "genericName": "ยาเลือดงาม", "tradeName": "ยาเลือดงามชนิดแคปซูล", "strength": "450 mg", "unit": "เม็ด", "brandName": "ยาเลือดงามชนิดแคปซูล", "costPrice": "1.2", "sellPrice": "1.75", "cgdPrice": "1.75", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9379006", "hisCode": "1000522", "ndc24": "420000004679150020110964", "drugName": "ยาเลือดงาม 450 mg. (แคปซูล)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "50", "minLSUnit": "เม็ด", "maxGovQty": "42000", "maxGovUnit": "mg", "maxLSQty": "90", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "ไม่มี", "hospCodeWM": "9900007", "genericName": "ยาศุขไสยาศน์", "tradeName": "ยาศุขไสยาศน์", "strength": "500/เม็ด", "unit": "เม็ด", "brandName": "ยาศุขไสยาศน์", "costPrice": "2.6", "sellPrice": "3.5", "cgdPrice": "3.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "จ2", "ttmt": "9398390", "hisCode": "1000943", "ndc24": "420000014769150020110895", "drugName": "ยาศุขไสยาศน์ (กัญชา) 500/เม็ด", "cycleDays": "15", "minGovQty": "7000", "minGovUnit": "mg", "minLSQty": "14", "minLSUnit": "เม็ด", "maxGovQty": "28000", "maxGovUnit": "mg", "maxLSQty": "56", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000017", "hospCodeWM": "9900004", "genericName": "ยาสหัศธารา", "tradeName": "ยาแคปซูลสหัสธารา ตราธงทอง", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาแคปซูลสหัสธารา ตราธงทอง", "costPrice": "0.9", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9368310", "hisCode": "1000703", "ndc24": "420000004919150020182742", "drugName": "ยาสหัสธารา 500 mg (แคปซูล)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "42", "minLSUnit": "เม็ด", "maxGovQty": "31500", "maxGovUnit": "mg", "maxLSQty": "63", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000020", "hospCodeWM": "9900013", "genericName": "ยาหอมเทพจิตร", "tradeName": "ยาหอมเทพจิตรตราธงทอง", "strength": "200 mg", "unit": "ซอง", "brandName": "ยาหอมเทพจิตรตราธงทอง", "costPrice": "14", "sellPrice": "18", "cgdPrice": "18", "dosageForm": "TABLETS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9373829", "hisCode": "1000127", "ndc24": "420000005169120020382750", "drugName": "ยาหอมเทพจิตร 200 mg. (ยาเม็ด)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "6", "minLSUnit": "ซอง", "maxGovQty": "29400", "maxGovUnit": "mg", "maxLSQty": "7", "maxLSUnit": "ซอง"},
+      {"hospCodeLS": "9000021", "hospCodeWM": "9900014", "genericName": "ยาหอมนวโกฐ", "tradeName": "ยาหอมนวโกฐ ตราโพธิ์ทอง", "strength": "200 mg", "unit": "เม็ด", "brandName": "ยาหอมนวโกฐ ตราโพธิ์ทอง", "costPrice": "0.5", "sellPrice": "1", "cgdPrice": "1", "dosageForm": "TABLETS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9368347", "hisCode": "1000520", "ndc24": "420000005179120020382750", "drugName": "ยาหอมนวโกฐ 200 mg (ยาเม็ด)", "cycleDays": "7", "minGovQty": "21000", "minGovUnit": "mg", "minLSQty": "105", "minLSUnit": "เม็ด", "maxGovQty": "42000", "maxGovUnit": "mg", "maxLSQty": "210", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9378911", "hospCodeWM": "9900031", "genericName": "ยาหอมอินทจักร์", "tradeName": "ยาหอมอินทจักร์ตราโพธิ์ทอง", "strength": "200 mg", "unit": "เม็ด", "brandName": "ยาหอมอินทจักร์ตราโพธิ์ทอง", "costPrice": "0.54", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9378911", "hisCode": "1001080", "ndc24": "420000005279120020382750", "drugName": "ยาหอมอินทจักร์ 200 mg/เม็ด", "cycleDays": "7", "minGovQty": "15000", "minGovUnit": "mg", "minLSQty": "75", "minLSUnit": "เม็ด", "maxGovQty": "30000", "maxGovUnit": "mg", "maxLSQty": "150", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "ไม่มี", "hospCodeWM": "ไม่มี", "genericName": "ยาเหลืองปิดสมุทร", "tradeName": "", "strength": "500 mg", "unit": "เม็ด", "brandName": "ยาเหลืองปิดสมุทรชนิดแคปซูล ตราธงทอง", "costPrice": "1", "sellPrice": "1.5", "cgdPrice": "1.5", "dosageForm": "CAPSULES", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9396318", "hisCode": "1001238", "ndc24": "420000005309150020182750", "drugName": "ยาเหลืองปิดสมุทร 500 มิลลิกรัม/แคปซูล", "cycleDays": "7", "minGovQty": "4000", "minGovUnit": "mg", "minLSQty": "8", "minLSUnit": "เม็ด", "maxGovQty": "5000", "maxGovUnit": "mg", "maxLSQty": "10", "maxLSUnit": "เม็ด"},
+      {"hospCodeLS": "9000014", "hospCodeWM": "9900027", "genericName": "ยาอำมฤควาที", "tradeName": "ยาอำมฤควาที", "strength": "1 กรัม/ซอง", "unit": "ซอง", "brandName": "ยาอำมฤควาที", "costPrice": "2", "sellPrice": "2.75", "cgdPrice": "2.75", "dosageForm": "POWDERS", "category": "03.ค่ายาในบัญชียาหลักแห่งชาติ", "account": "ก", "ttmt": "9385345", "hisCode": "1001079", "ndc24": "420000005399201594582742", "drugName": "ยาอำมฤควาที 1 กรัม/ซอง (ยาผง)", "cycleDays": "7", "minGovQty": "3500", "minGovUnit": "mg", "minLSQty": "4", "minLSUnit": "ซอง", "maxGovQty": "7000", "maxGovUnit": "mg", "maxLSQty": "7", "maxLSUnit": "ซอง"}
+    ];
+
+    const DOSAGE_FORMS = ['ALL', 'CAPSULES', 'TABLETS', 'CREAM', 'SOLUTIONS', 'POWDERS', 'ลูกประคบ'];
+    let drugs = [];
+    let activeFormFilter = 'ALL';
+    let confirmCallback = null;
+
+    // โหลดข้อมูลจาก localStorage หรือใช้ค่าเริ่มต้น
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            drugs = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error loading localStorage:', e);
+      }
+      drugs = JSON.parse(JSON.stringify(INITIAL_DATA));
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(drugs));
+      } catch (e) {
+        showToast('ไม่สามารถบันทึกข้อมูลลงเครื่องได้', 'error');
+      }
+    }
+
+    // Badge style mapping
+    function getFormBadge(form) {
+      const map = {
+        'CAPSULES': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'TABLETS': 'bg-teal-50 text-teal-700 border-teal-200',
+        'CREAM': 'bg-sky-50 text-sky-700 border-sky-200',
+        'SOLUTIONS': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'POWDERS': 'bg-amber-50 text-amber-700 border-amber-200',
+        'ลูกประคบ': 'bg-orange-50 text-orange-700 border-orange-200'
+      };
+      return map[form] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function getFormLabel(form) {
+      if (form === 'ALL') return 'ทั้งหมด';
+      return form;
+    }
+
+    // Update Dashboard Stats
+    function updateStats() {
+      document.getElementById('statTotal').textContent = drugs.length;
+      document.getElementById('totalCountText').textContent = drugs.length;
+      document.getElementById('statAccG').textContent = drugs.filter(d => d.account === 'ก').length;
+      document.getElementById('statAccJ2').textContent = drugs.filter(d => d.account === 'จ2').length;
+      document.getElementById('statCapsules').textContent = drugs.filter(d => d.dosageForm === 'CAPSULES').length;
+      document.getElementById('statTablets').textContent = drugs.filter(d => d.dosageForm === 'TABLETS').length;
+      document.getElementById('statCream').textContent = drugs.filter(d => d.dosageForm === 'CREAM').length;
+      document.getElementById('statSolutions').textContent = drugs.filter(d => d.dosageForm === 'SOLUTIONS').length;
+      document.getElementById('statPowders').textContent = drugs.filter(d => d.dosageForm === 'POWDERS').length;
+      document.getElementById('statCompress').textContent = drugs.filter(d => d.dosageForm === 'ลูกประคบ').length;
+    }
+
+    // Render Dosage Form Chips
+    function renderFormChips() {
+      const container = document.getElementById('formChipsContainer');
+      container.innerHTML = DOSAGE_FORMS.map(form => {
+        const isActive = activeFormFilter === form;
+        const count = form === 'ALL' ? drugs.length : drugs.filter(d => d.dosageForm === form).length;
+        return `
+          <button
+            type="button"
+            onclick="setFormFilter('${form}')"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+              isActive
+                ? 'bg-herb-600 text-white border-herb-600 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-herb-50 hover:border-herb-300'
+            }"
+          >
+            <span>${getFormLabel(form)}</span>
+            <span class="${isActive ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-500'} px-1.5 py-0.2 rounded-full text-[11px]">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFormFilter(form) {
+      activeFormFilter = form;
+      renderFormChips();
+      renderCards();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderCards();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('cycleFilter').value = 'ALL';
+      activeFormFilter = 'ALL';
+      renderFormChips();
+      renderCards();
+    }
+
+    // Escape HTML to prevent XSS
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Format price
+    function formatPrice(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return val || '-';
+      return num % 1 === 0 ? num.toLocaleString('th-TH') : num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Main Render Cards Function
+    function renderCards() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cycle = document.getElementById('cycleFilter').value;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      clearBtn.classList.toggle('hidden', !query);
+
+      const filtered = drugs
+        .map((drug, idx) => ({ drug, idx }))
+        .filter(({ drug }) => {
+          if (activeFormFilter !== 'ALL' && drug.dosageForm !== activeFormFilter) return false;
+          if (cycle !== 'ALL' && String(drug.cycleDays) !== cycle) return false;
+          if (query) {
+            const haystack = [
+              drug.drugName, drug.genericName, drug.tradeName, drug.brandName,
+              drug.hospCodeLS, drug.hospCodeWM, drug.ttmt, drug.ndc24, drug.hisCode
+            ].join(' ').toLowerCase();
+            return haystack.includes(query);
+          }
+          return true;
+        });
+
+      document.getElementById('showingCount').textContent = filtered.length;
+      const grid = document.getElementById('cardsGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(({ drug, idx }) => {
+        const isJ2 = drug.account === 'จ2';
+        const accClass = isJ2
+          ? 'bg-amber-50 text-amber-800 border-amber-300'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        const ndcDisplay = drug.ndc24 || '-';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm card-hover flex flex-col overflow-hidden">
+            <!-- Clickable Main Area -->
+            <div onclick="openEditModal(${idx})" class="p-4 flex-1 cursor-pointer space-y-3">
+              <!-- Badges & Price -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border ${getFormBadge(drug.dosageForm)}">
+                    ${esc(drug.dosageForm)}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${accClass}">
+                    บัญชี ${esc(drug.account || '-')}
+                  </span>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-lg font-display font-bold text-herb-700 leading-none">
+                    ฿${formatPrice(drug.sellPrice)}
+                  </p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">ต่อ ${esc(drug.unit || '-')}</p>
+                </div>
+              </div>
+
+              <!-- Names -->
+              <div>
+                <h2 class="font-display font-semibold text-slate-900 text-base leading-snug">
+                  ${esc(drug.drugName || drug.genericName)}
+                </h2>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-1">
+                  ${esc(drug.tradeName || drug.brandName || drug.genericName || '-')}
+                </p>
+              </div>
+
+              <!-- Hospital Codes -->
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100">
+                  <p class="text-[10px] text-slate-400 font-medium">รหัส รพ.ลส.</p>
+                  <p class="text-xs font-mono font-semibold text-slate-700 truncate">${esc(drug.hospCodeLS || '-')}</p>
+                </div>
+                <div class="bg-herb-50/70 rounded-xl px-2.5 py-1.5 border border-herb-100">
+                  <p class="text-[10px] text-herb-600 font-medium">รหัส รพ.สต.วังมล</p>
+                  <p class="text-xs font-mono font-semibold text-herb-800 truncate">${esc(drug.hospCodeWM || '-')}</p>
+                </div>
+              </div>
+
+              <!-- Cycle & Min-Max -->
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50/80 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <i class="fa-regular fa-clock text-herb-600"></i>
+                  <span>รอบ <b>${esc(drug.cycleDays || '-')}</b> วัน</span>
+                </div>
+                <div class="text-right truncate text-[11px]">
+                  <span class="text-slate-400">รพ.ลส.:</span>
+                  <span class="font-semibold text-slate-700">${esc(drug.minLSQty)}-${esc(drug.maxLSQty)} ${esc(drug.maxLSUnit)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- NDC24 Footer Bar -->
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] text-slate-400 leading-none mb-0.5">NDC 24 หลัก</p>
+                <p class="text-xs font-mono font-semibold text-slate-700 truncate tracking-tight">${esc(ndcDisplay)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); copyText('${esc(drug.ndc24)}', 'คัดลอกรหัส 24 หลักแล้ว')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-herb-50 text-herb-700 border border-herb-200 text-xs font-semibold transition active:scale-95"
+                  title="คัดลอกรหัส 24 หลัก"
+                >
+                  <i class="fa-regular fa-copy"></i>
+                  <span>คัดลอก</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openEditModal(${idx})"
+                  class="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 transition"
+                  title="ดู/แก้ไข"
+                >
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Modal Fields Helper
+    const FORM_FIELDS = [
+      'hospCodeLS', 'hospCodeWM', 'genericName', 'tradeName', 'strength', 'unit',
+      'brandName', 'costPrice', 'sellPrice', 'cgdPrice', 'dosageForm', 'category',
+      'account', 'ttmt', 'hisCode', 'ndc24', 'drugName', 'cycleDays',
+      'minGovQty', 'minGovUnit', 'minLSQty', 'minLSUnit',
+      'maxGovQty', 'maxGovUnit', 'maxLSQty', 'maxLSUnit'
+    ];
+
+    function openAddModal() {
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('modalSubtitle').textContent = 'เพิ่มรายการยาใหม่';
+      document.getElementById('modalTitle').textContent = 'กรอกข้อมูลยาสมุนไพร';
+      document.getElementById('deleteBtn').classList.add('hidden');
+
+      FORM_FIELDS.forEach(field => {
+        const el = document.getElementById('f_' + field);
+        if (!el) return;
+        if (field === 'category') el.value = '03.ค่ายาในบัญชียาหลักแห่งชาติ';
+        else if (field === 'account') el.value = 'ก';
+        else if (field === 'dosageForm') el.value = 'CAPSULES';
+        else el.value = '';
+      });
+
+      document.getElementById('drugModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditModal(index) {
+      const drug = drugs[index];
+      if (!drug) return;
+
+      document.getElementById('editIndex').value = index;
+      document.getElementById('modalSubtitle').textContent = `แก้ไขรายการ #${index + 1}`;
+      document.getElementById('modalTitle').textContent = drug.drugName || drug.genericName || 'รายการยา';
+      document.getElementById('deleteBtn').classList.remove('hidden');
+
+      FORM_FIELDS.forEach(field => {
+        const el = document.getElementById('f_' + field);
+        if (el) el.value = drug[field] !== undefined ? drug[field] : '';
+      });
+
+      document.getElementById('drugModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('drugModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function saveDrug(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+      const record = {};
+      FORM_FIELDS.forEach(field => {
+        const el = document.getElementById('f_' + field);
+        record[field] = el ? el.value.trim() : '';
+      });
+
+      if (idx === -1) {
+        drugs.unshift(record);
+        showToast('เพิ่มรายการยาใหม่เรียบร้อยแล้ว');
+      } else {
+        drugs[idx] = record;
+        showToast('บันทึกการแก้ไขเรียบร้อยแล้ว');
+      }
+
+      saveToStorage();
+      updateStats();
+      renderFormChips();
+      renderCards();
+      closeModal();
+    }
+
+    // Confirm Delete
+    function confirmDeleteDrug() {
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+      if (idx < 0 || !drugs[idx]) return;
+      const name = drugs[idx].drugName || drugs[idx].genericName;
+
+      showConfirmDialog({
+        title: 'ลบรายการยานี้?',
+        message: `ต้องการลบ "${name}" ออกจากฐานข้อมูลใช่หรือไม่?`,
+        okText: 'ลบรายการ',
+        danger: true,
+        onConfirm: () => {
+          drugs.splice(idx, 1);
+          saveToStorage();
+          updateStats();
+          renderFormChips();
+          renderCards();
+          closeModal();
+          showToast('ลบรายการยาแล้ว');
+        }
+      });
+    }
+
+    // Confirm Reset Data
+    function confirmResetData() {
+      showConfirmDialog({
+        title: 'รีเซ็ตข้อมูลต้นฉบับ?',
+        message: 'การแก้ไขทั้งหมดจะถูกล้างและกลับไปเป็นข้อมูลตั้งต้น 36 รายการ (รพ.ลส. 5 พ.ย. 69)',
+        okText: 'รีเซ็ตข้อมูล',
+        danger: true,
+        onConfirm: () => {
+          drugs = JSON.parse(JSON.stringify(INITIAL_DATA));
+          saveToStorage();
+          updateStats();
+          renderFormChips();
+          renderCards();
+          showToast('รีเซ็ตเป็นข้อมูลต้นฉบับ 36 รายการแล้ว');
+        }
+      });
+    }
+
+    // Custom Confirm Modal Helpers
+    function showConfirmDialog({ title, message, okText, danger, onConfirm }) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.textContent = okText || 'ยืนยัน';
+      okBtn.className = danger
+        ? 'flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-display font-semibold shadow-sm transition'
+        : 'flex-1 py-2.5 px-4 rounded-xl bg-herb-600 hover:bg-herb-700 text-white text-sm font-display font-semibold shadow-sm transition';
+      confirmCallback = onConfirm;
+      document.getElementById('confirmDialog').classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      document.getElementById('confirmDialog').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmDialog();
+    });
+
+    // Copy to clipboard (safe inside iframes)
+    function copyText(text, successMsg = 'คัดลอกแล้ว') {
+      if (!text || text === '-') {
+        showToast('ไม่มีรหัสให้คัดลอก', 'error');
+        return;
+      }
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg);
+      } catch (e) {
+        showToast('คัดลอกไม่สำเร็จ', 'error');
+      }
+    }
+
+    // Toast notification
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastText').textContent = message;
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Export CSV (UTF-8 with BOM for Excel Thai support)
+    function exportCSV() {
+      const headers = [
+        'รหัสยา รพ.ลส.', 'รหัสยา รพ.สต.วังมล', 'ชื่อสามัญ', 'ชื่อการค้า', 'ความแรง', 'หน่วยนับ',
+        'ชื่อแบรนด์', 'ราคาทุน', 'ราคาจำหน่าย', 'ราคากรมบัญชีกลาง', 'Dosage Form', 'หมวดค่ารักษาพยาบาล',
+        'บัญชี', 'รหัส TTMT', 'HIS Code', 'รหัส 24 หลัก (NDC24)', 'ชื่อยา', 'รอบเบิกจ่าย (วัน)',
+        'Min กรมฯ', 'หน่วย Min กรมฯ', 'Min รพ.ลส.', 'หน่วย Min รพ.ลส.',
+        'Max กรมฯ', 'หน่วย Max กรมฯ', 'Max รพ.ลส.', 'หน่วย Max รพ.ลส.'
+      ];
+
+      const escapeCSV = (val, isCode = false) => {
+        const s = val === null || val === undefined ? '' : String(val);
+        // Prevent Excel scientific notation for long codes like NDC24
+        if (isCode && /^\d{10,}$/.test(s)) {
+          return `="${s}"`;
+        }
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+
+      const rows = drugs.map(d =>
+        FORM_FIELDS.map(f => escapeCSV(d[f], f === 'ndc24' || f === 'ttmt')).join(',')
+      );
+
+      const csvContent = '\uFEFF' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `รายการยาสมุนไพร_รพสตวังมล_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+    }
+
+    // Export JSON Backup
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(drugs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `herbal_drugs_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('สำรองข้อมูล JSON เรียบร้อยแล้ว');
+    }
+
+    // Import JSON Backup
+    function triggerImportJSON() {
+      document.getElementById('importJsonInput').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          drugs = parsed;
+          saveToStorage();
+          updateStats();
+          renderFormChips();
+          renderCards();
+          showToast(`นำเข้าข้อมูลสำเร็จ ${drugs.length} รายการ`);
+        } catch (err) {
+          showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Dropdown Menu
+    function toggleMoreMenu(forceState) {
+      const menu = document.getElementById('moreMenu');
+      if (typeof forceState === 'boolean') {
+        menu.classList.toggle('hidden', !forceState);
+      } else {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('moreMenuWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        toggleMoreMenu(false);
+      }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeConfirmDialog();
+      }
+    });
+
+    // Init App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      updateStats();
+      renderFormChips();
+      renderCards();
+    });
+  </script>
+</body>
+</html>
